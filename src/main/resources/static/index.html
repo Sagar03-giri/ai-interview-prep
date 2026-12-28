@@ -1,0 +1,234 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>PrepPulse AI — Mock Interview & Evaluator</title>
+  <link rel="stylesheet" href="/styles.css" />
+  <script src="[https://cdn.jsdelivr.net/npm/chart.js](https://cdn.jsdelivr.net/npm/chart.js)"></script>
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Sidebar -->
+    <aside class="sidebar">
+      <div>
+        <div class="brand">
+          <!-- Custom Logo (Different from reference) -->
+          <svg class="brand-logo" viewBox="0 0 36 36" width="36" height="36" aria-hidden="true">
+            <rect x="2" y="2" width="32" height="32" rx="10" fill="#2563eb" />
+            <circle cx="18" cy="18" r="8" fill="none" stroke="#ffffff" stroke-width="2.2" />
+            <path d="M15 18l2 2 4-4" fill="none" stroke="#ffffff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" />
+          </svg>
+          <div>
+            <div class="brand-title">PrepPulse AI</div>
+            <div class="brand-sub">Mock Evaluator</div>
+          </div>
+        </div>
+
+        <nav class="nav-list">
+          <button class="nav-btn active" data-view="dashboard" onclick="switchView('dashboard')">
+            <span class="nav-dot"></span> Dashboard
+          </button>
+          <button class="nav-btn" data-view="interview" onclick="switchView('interview')">
+            <span class="nav-dot"></span> Mock Interview
+          </button>
+          <button class="nav-btn" data-view="questions" onclick="switchView('questions')">
+            <span class="nav-dot"></span> Practice Questions
+          </button>
+          <button class="nav-btn" data-view="performance" onclick="switchView('performance')">
+            <span class="nav-dot"></span> Performance
+          </button>
+        </nav>
+      </div>
+
+      <div class="sidebar-footer">
+        <button class="logout-btn" onclick="switchView('dashboard')">Back to Overview</button>
+      </div>
+    </aside>
+
+    <!-- Main Content -->
+    <main class="main-area">
+      <!-- VIEW 1: DASHBOARD -->
+      <section id="view-dashboard" class="view active">
+        <header class="top-bar">
+          <div>
+            <h1>Welcome back, Candidate</h1>
+            <p class="muted">Prepare smart. Crack technical interviews with strict, honest evaluation.</p>
+          </div>
+          <div class="avatar-badge" title="Candidate Profile">PP</div>
+        </header>
+
+        <div class="kpi-grid">
+          <div class="card kpi-card">
+            <div class="kpi-top">
+              <span class="kpi-label">Total Mock Interviews</span>
+              <span class="kpi-icon blue-bg">#</span>
+            </div>
+            <div class="kpi-value" id="kpi-total">0</div>
+          </div>
+
+          <div class="card kpi-card">
+            <div class="kpi-top">
+              <span class="kpi-label">Average Score</span>
+              <span class="kpi-icon green-bg">%</span>
+            </div>
+            <div class="kpi-value" id="kpi-avg">0%</div>
+          </div>
+
+          <div class="card kpi-card">
+            <div class="kpi-top">
+              <span class="kpi-label">Top Skill</span>
+              <span class="kpi-icon amber-bg">*</span>
+            </div>
+            <div class="kpi-value" id="kpi-top-skill">Java</div>
+          </div>
+        </div>
+
+        <div class="dashboard-grid">
+          <div class="card">
+            <div class="card-header">
+              <h3>Your Progress</h3>
+              <span class="tag">Recent Sessions</span>
+            </div>
+            <canvas id="progressChart" height="125"></canvas>
+          </div>
+
+          <div class="card">
+            <h3>Quick Actions</h3>
+            <div class="quick-actions">
+              <button class="btn-primary full-width" onclick="switchView('interview')">Start Mock Interview</button>
+              <button class="btn-secondary full-width" onclick="switchView('questions')">Practice Questions</button>
+              <button class="btn-secondary full-width" onclick="switchView('performance')">View Performance</button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- VIEW 2: MOCK INTERVIEW -->
+      <section id="view-interview" class="view">
+        <header class="top-bar">
+          <button class="link-btn" onclick="switchView('dashboard')">&larr; Back to Dashboard</button>
+          <div class="interview-controls-top">
+            <span class="timer-pill" id="timerDisplay">00:00</span>
+            <button class="btn-danger" onclick="submitEvaluation()">End &amp; Evaluate</button>
+          </div>
+        </header>
+
+        <div class="interview-grid">
+          <div class="card stage-card">
+            <div class="stage-preview">
+              <video id="cameraPreview" autoplay muted playsinline></video>
+              <div id="cameraPlaceholder" class="camera-placeholder">
+                <div class="stage-badge">Live Practice Stage</div>
+                <p class="muted">Enable Camera or Mic below to simulate a real interview.</p>
+              </div>
+              <span class="stage-tag">You</span>
+            </div>
+            <div class="media-bar">
+              <button class="btn-secondary" id="micBtn" onclick="toggleSpeechRecognition()">Mic: Off</button>
+              <button class="btn-secondary" id="camBtn" onclick="toggleCamera()">Camera: Off</button>
+              <button class="btn-secondary" onclick="loadNextQuestion()">Next Question</button>
+            </div>
+          </div>
+
+          <div class="card qa-panel">
+            <div class="qa-top">
+              <span class="badge" id="activeTopic">Core Java</span>
+              <select id="topicSelect" onchange="filterQuestionByTopic()">
+                <option value="All">All Topics</option>
+                <option value="Core Java">Core Java</option>
+                <option value="OOP">OOP</option>
+                <option value="Collections">Collections</option>
+                <option value="Spring Boot">Spring Boot</option>
+              </select>
+            </div>
+
+            <div class="qa-box">
+              <label class="field-label">Current Question</label>
+              <div id="questionPrompt" class="question-text">Loading question...</div>
+            </div>
+
+            <div class="qa-box">
+              <label for="answerInput" class="field-label">Your Answer</label>
+              <textarea id="answerInput" rows="6" placeholder="Type or speak your technical answer here..."></textarea>
+            </div>
+
+            <button class="btn-primary full-width" onclick="submitEvaluation()">Submit Answer for Evaluation</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- VIEW 3: PERFORMANCE RESULT -->
+      <section id="view-performance" class="view">
+        <header class="top-bar">
+          <button class="link-btn" onclick="switchView('dashboard')">&larr; Back to Dashboard</button>
+          <button class="btn-secondary" onclick="downloadReport()">Download Report</button>
+        </header>
+
+        <div class="result-grid">
+          <div class="card score-summary">
+            <div class="overall-circle">
+              <span id="overallScoreText">0%</span>
+            </div>
+            <div class="score-label">Overall Score</div>
+            <div class="tag" id="performanceBadge">Awaiting Evaluation</div>
+            <p class="muted small-text" id="evaluatedQuestionText"></p>
+          </div>
+
+          <div class="card">
+            <h3>Detailed Analysis</h3>
+            <div class="metric-row">
+              <div class="metric-meta"><span>Technical Knowledge</span><strong id="techScoreText">0%</strong></div>
+              <div class="progress-track"><div class="progress-fill blue" id="techBar" style="width: 0%"></div></div>
+            </div>
+            <div class="metric-row">
+              <div class="metric-meta"><span>Communication</span><strong id="commScoreText">0%</strong></div>
+              <div class="progress-track"><div class="progress-fill green" id="commBar" style="width: 0%"></div></div>
+            </div>
+            <div class="metric-row">
+              <div class="metric-meta"><span>Problem Solving</span><strong id="probScoreText">0%</strong></div>
+              <div class="progress-track"><div class="progress-fill orange" id="probBar" style="width: 0%"></div></div>
+            </div>
+            <div class="metric-row">
+              <div class="metric-meta"><span>Confidence</span><strong id="confScoreText">0%</strong></div>
+              <div class="progress-track"><div class="progress-fill purple" id="confBar" style="width: 0%"></div></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="feedback-grid">
+          <div class="card">
+            <h3>Key Feedback</h3>
+            <ul id="keyFeedbackList" class="clean-list"></ul>
+          </div>
+          <div class="card">
+            <h3>Improvement Tips</h3>
+            <ul id="improvementTipsList" class="clean-list"></ul>
+          </div>
+        </div>
+      </section>
+
+      <!-- VIEW 4: PRACTICE QUESTIONS -->
+      <section id="view-questions" class="view">
+        <header class="top-bar">
+          <div>
+            <h1>Practice Questions</h1>
+            <p class="muted">Review key concepts and model answers before your next mock session.</p>
+          </div>
+          <select id="categoryFilter" onchange="loadPracticeQuestions()">
+            <option value="All">All Categories</option>
+            <option value="Core Java">Core Java</option>
+            <option value="OOP">OOP</option>
+            <option value="Collections">Collections</option>
+            <option value="Spring Boot">Spring Boot</option>
+          </select>
+        </header>
+
+        <div id="questionsContainer" class="questions-list"></div>
+      </section>
+    </main>
+  </div>
+
+  <script src="/app.js"></script>
+</body>
+</html>
